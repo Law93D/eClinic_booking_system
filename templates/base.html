@@ -1,0 +1,48 @@
+{# appointment_booking_system/templates/base.html #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Your App Name{% endblock %}</title>
+    <style>
+        /* Basic global styles, if any */
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f8f9fa; color: #333; }
+        .content { max-width: 800px; margin: 20px auto; padding: 20px; background-color: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header { background-color: #007bff; color: white; padding: 10px 20px; text-align: center; }
+        .header a { color: white; text-decoration: none; margin: 0 10px; }
+        .header a:hover { text-decoration: underline; }
+    </style>
+    {# You might include global CSS or JavaScript links here #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            {% if user.is_authenticated %}
+                {% if user.is_practitioner %}
+                    <a href="{% url 'practitioner_dashboard' %}">Dashboard</a>
+                {% elif user.is_patient %}
+                    <a href="{% url 'patient_dashboard' %}">Dashboard</a>
+                {% endif %}
+                <a href="{% url 'user_logout' %}">Logout ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'user_login' %}">Login</a>
+                <a href="{% url 'patient_register' %}">Register Patient</a>
+                <a href="{% url 'practitioner_register' %}">Register Practitioner</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <div class="content">
+        {% block content %}
+            {# Content from child templates will go here #}
+        {% endblock content %}
+    </div>
+
+    <footer>
+        {# Optional footer content #}
+    </footer>
+</body>
+</html>

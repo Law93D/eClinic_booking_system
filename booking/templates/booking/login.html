@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa; /* Consistent light background */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .navbar {
+            background-color: #007bff; /* Primary color for navbar */
+            padding: 1rem 1.5rem;
+        }
+        .navbar-brand {
+            color: #fff !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .navbar-nav .nav-link {
+            color: #fff !important;
+            margin-left: 15px;
+        }
+        .navbar-nav .nav-link:hover {
+            color: #e2e6ea !important;
+        }
+        .login-container {
+            flex-grow: 1; /* Allows container to take up available space */
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 450px; /* Slightly adjusted width for login form */
+            width: 100%;
+            margin: 50px auto; /* Centered with top/bottom margin */
+        }
+        .login-container h1 {
+            color: #007bff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            font-size: 2.2rem;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .btn-primary {
+            border-radius: 5px;
+            padding: 10px 0;
+            font-size: 1.1em;
+            width: 100%; /* Make button full width */
+            margin-top: 15px; /* Space above button */
+        }
+        .form-label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #495057;
+        }
+        .mb-3 {
+            margin-bottom: 20px !important; /* Ensure consistent spacing */
+        }
+        .alert-container {
+            margin-bottom: 20px;
+        }
+        .text-danger.small {
+            font-size: 0.875em; /* Standard Bootstrap small text size for errors */
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto; /* Pushes footer to the bottom */
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'home' %}">eClinic</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'patient_register' %}"><i class="fas fa-user-injured"></i> Register as Patient</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'practitioner_register' %}"><i class="fas fa-user-md"></i> Register as Practitioner</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <h1>Login</h1>
+
+        {% if messages %}
+            <div class="alert-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            {# Display non-field errors (e.g., "Invalid username or password") #}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {# Loop through all fields, Bootstrap handles display #}
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <div class="form-text text-muted">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+
+        <p class="text-center mt-3">Don't have an account? Register as a <a href="{% url 'patient_register' %}">Patient</a> or <a href="{% url 'practitioner_register' %}">Practitioner</a></p>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            &copy; 2025 eClinic. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {# Removed password toggle JavaScript #}
+</body>
+</html>

@@ -1,0 +1,280 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #e9ecef; /* Lighter background */
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .navbar {
+            background-color: #007bff; /* Primary color for navbar */
+            padding: 1rem 1.5rem;
+        }
+        .navbar-brand {
+            color: #fff !important;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .navbar-nav .nav-link {
+            color: #fff !important;
+            margin-left: 15px;
+        }
+        .navbar-nav .nav-link:hover {
+            color: #e2e6ea !important;
+        }
+        .container-main {
+            flex-grow: 1; /* Allows container to take up available space */
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            max-width: 900px;
+            margin: 30px auto; /* Centered with top/bottom margin */
+        }
+        h1 {
+            color: #007bff;
+            margin-bottom: 25px;
+            font-size: 2.2rem;
+            font-weight: bold;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #343a40; /* Darker heading for sections */
+            border-bottom: 1px solid #dee2e6; /* Lighter separator */
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.7rem;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .slots-list {
+            list-style: none;
+            padding: 0;
+        }
+        .slot-item {
+            background-color: #f8f9fa; /* Lighter background for list items */
+            border: 1px solid #e9ecef; /* Subtle border */
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap; /* Allows wrapping on smaller screens */
+            transition: all 0.2s ease-in-out;
+        }
+        .slot-item:hover {
+            background-color: #e2e6ea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .slot-info {
+            flex-grow: 1;
+            margin-right: 20px;
+        }
+        .slot-info span {
+            display: block;
+            margin-bottom: 3px;
+            font-size: 0.95em;
+        }
+        .slot-info span strong {
+            color: #0056b3; /* Darker blue for key info */
+        }
+        .slot-actions {
+            display: flex;
+            gap: 10px; /* Space between buttons */
+        }
+        .btn-book, .btn-cancel {
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-book { background-color: #28a745; } /* Green for book */
+        .btn-book:hover { background-color: #1e5429; }
+        .btn-cancel { background-color: #dc3545; } /* Red for cancel */
+        .btn-cancel:hover { background-color: #63242a; }
+        .no-slots, .no-booked-slots {
+            color: #6c757d;
+            font-style: italic;
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #f0f2f5;
+            border-radius: 5px;
+        }
+        .alert-container {
+            margin-bottom: 20px;
+        }
+        .footer {
+            background-color: #343a40;
+            color: white;
+            text-align: center;
+            padding: 15px 0;
+            margin-top: auto; /* Pushes footer to the bottom */
+        }
+        @media (max-width: 768px) {
+            .slot-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .slot-info {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            .slot-actions {
+                width: 100%;
+                justify-content: flex-end; /* Align buttons to the right */
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'home' %}">eClinic</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'user_logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-main">
+        <h1>Welcome, Patient 
+            {% if request.user.first_name %}
+                {{ request.user.first_name }}
+            {% else %}
+                {{ request.user.username }}
+            {% endif %}
+        !</h1>
+        <p>Here you can view and book available appointments, and manage your current bookings.</p>
+
+        {% if messages %}
+            <div class="alert-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Available Appointments -->
+        <div class="section">
+            <h2><i class="fas fa-calendar-alt"></i> Available Appointments</h2>
+            {% if available_slots %}
+                <ul class="slots-list">
+                    {% for slot in available_slots %}
+                        <li class="slot-item">
+                            <div class="slot-info">
+                                <span>
+                                    Practitioner: 
+                                    <strong>Dr. {{ slot.practitioner.user.last_name|default:slot.practitioner.user.username }}</strong>
+                                    {% if slot.practitioner.specialization %}
+                                        ({{ slot.practitioner.specialization }})
+                                    {% endif %}
+                                </span>
+                                <span>Date: <strong>{{ slot.date|date:"F j, Y" }}</strong></span>
+                                <span>Time: <strong>{{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}</strong></span>
+                            </div>
+                            <div class="slot-actions">
+                                <form method="post" action="{% url 'book_slot' slot.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-book">
+                                        <i class="fas fa-calendar-check"></i> Book
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-slots">No available appointments found at the moment. Please check back later!</p>
+            {% endif %}
+        </div>
+
+        <!-- Booked Appointments -->
+        <div class="section">
+            <h2><i class="fas fa-book"></i> Your Booked Appointments</h2>
+            {% if booked_slots %}
+                <ul class="slots-list">
+                    {% for slot in booked_slots %}
+                        <li class="slot-item slot-booked">
+                            <div class="slot-info">
+                                <span>
+                                    Practitioner: 
+                                    <strong>Dr. {{ slot.practitioner.user.last_name|default:slot.practitioner.user.username }}</strong>
+                                    {% if slot.practitioner.specialization %}
+                                        ({{ slot.practitioner.specialization }})
+                                    {% endif %}
+                                </span>
+                                <span>Date: <strong>{{ slot.date|date:"F j, Y" }}</strong></span>
+                                <span>Time: <strong>{{ slot.start_time|time:"g:i A" }} - {{ slot.end_time|time:"g:i A" }}</strong></span>
+                                {% if slot.notes %}
+                                    <span>Notes: {{ slot.notes }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="slot-actions">
+                                <form method="post" action="{% url 'cancel_booking' slot.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-cancel"
+                                            onclick="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');">
+                                        <i class="fas fa-times-circle"></i> Cancel Booking
+                                    </button>
+                                </form>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-booked-slots">You have no upcoming booked appointments.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Extra Navigation -->
+    <div class="text-center mt-4 mb-4">
+        <a href="{% url 'user_logout' %}" class="btn btn-outline-danger me-2">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+
+    <footer class="footer">
+        &copy; 2025 eClinic. All rights reserved.
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
